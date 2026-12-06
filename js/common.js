@@ -1,11 +1,17 @@
-// ===== AlgoView 공용 기능 (sort.html, graph.html이 함께 쓴다) =====
-// sort.js와 graph.js에 똑같이 들어 있던 함수를 한곳에 모았다.
-// 이 함수들은 화면 요소나 상태를 매개변수로 넘겨받지 않고, 각 페이지의 스크립트(sort.js, graph.js)가 만들어 둔 변수를 이름으로 바로 쓴다.
-// 그래서 HTML에서 common.js를 페이지 스크립트보다 먼저 불러와야 하고,
-// 페이지 스크립트는 아래 이름을 같은 뜻으로 정의해 두어야 한다.
+// ===== AlgoView 공용 기능 (모든 페이지가 이 파일을 먼저 불러온다) =====
+// 이 파일은 일반 <script>로 불리므로 최상위 이름이 페이지 스크립트(sort.js, graph.js, quiz.js)와 같은 전역 공간을 쓴다.
+// 이름이 겹치면 페이지가 멈추거나 한쪽이 덮어쓰이므로, 새로 넣는 이름은 겹치지 않게 지어야 한다.
+//
+// [의사코드·실행 제어] sort.js와 graph.js에 똑같이 들어 있던 함수를 한곳에 모았다. (sort.html, graph.html에서만 쓴다)
+//   이 함수들은 화면 요소나 상태를 매개변수로 넘겨받지 않고, 각 페이지의 스크립트가 만들어 둔 변수를 이름으로 바로 쓴다.
+//   그래서 HTML에서 common.js를 페이지 스크립트보다 먼저 불러와야 하고,
+//   페이지 스크립트는 아래 이름을 같은 뜻으로 정의해 두어야 한다.
 //   의사코드 상자: codeLists(의사코드 목록들), codeScroll(스크롤되는 부분), codeVars(변수 값 줄), algoSelect(알고리즘 선택창)
 //   실행 제어:    speedInput(속도 입력), SPEED_DELAYS(속도별 간격), runBtn(실행 버튼), timer(타이머), steps(제너레이터)
 //   함수:         doStep(), setRunning() - startTimer()와 finish()가 페이지의 이 함수들을 거꾸로 불러 쓴다
+//
+// [퀴즈 기록] 페이지 스크립트가 정의한 이름이 필요 없다. 모든 페이지에서 쓸 수 있다. (quiz.html과 index.html이 쓴다)
+//   이름에는 모두 QUIZ_ 또는 Quiz를 붙여 다른 스크립트의 이름과 겹치지 않게 했다.
 
 
 // ----- 의사코드 -----
@@ -91,4 +97,60 @@ function finish() {
   steps = null;
   runBtn.textContent = '실행';
   setRunning(false);
+}
+
+
+// ----- 퀴즈 기록 (localStorage) -----
+// 퀴즈 주제 목록: quiz.html(주제 선택)과 index.html(학습 진도)이 같이 쓴다
+const QUIZ_TOPICS = [
+  { id: 'bubble',    name: '버블 정렬' },
+  { id: 'selection', name: '선택 정렬' },
+  { id: 'insertion', name: '삽입 정렬' },
+  { id: 'quick',     name: '퀵 정렬' },
+  { id: 'merge',     name: '병합 정렬' },
+  { id: 'bfs',       name: 'BFS (너비 우선 탐색)' },
+  { id: 'dfs',       name: 'DFS (깊이 우선 탐색)' },
+];
+const QUIZ_PROGRESS_KEY = 'algoview-progress';   // localStorage에 기록을 넣어 두는 이름
+
+// 저장된 기록을 { 주제id: { best: 최고 점수, total: 문제 수 } } 모양으로 돌려준다 (풀어 본 적 없는 주제는 키가 없다)
+// 기록이 없거나, 값이 깨졌거나, localStorage를 쓸 수 없으면 빈 객체 {}를 돌려준다
+function loadQuizProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(QUIZ_PROGRESS_KEY));
+    // 객체일 때만 쓴다 (null, 숫자, 글자, 배열은 기록이 아니다)
+    if (typeof saved === 'object' && saved !== null && !Array.isArray(saved)) {
+      return saved;
+    }
+  } catch (error) {
+    // 읽기나 해석에 실패하면 아래에서 빈 객체를 돌려준다
+  }
+  return {};
+}
+
+// 이번 점수가 그 주제의 최고 기록이면 저장하고 true, 아니면 저장하지 않고 false를 돌려준다
+// 저장이 막혀서(localStorage 오류) 못 했을 때도 false이고, 오류는 밖으로 던지지 않는다
+function saveQuizResult(topicId, score, total) {
+  const progress = loadQuizProgress();
+  const old = progress[topicId];
+  if (old && score <= old.best) {
+    return false;   // 기존 최고 기록 이하이면 그대로 둔다
+  }
+
+  progress[topicId] = { best: score, total: total };
+  try {
+    localStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify(progress));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+// 퀴즈 기록을 모두 지운다 (오류는 밖으로 던지지 않는다)
+function resetQuizProgress() {
+  try {
+    localStorage.removeItem(QUIZ_PROGRESS_KEY);
+  } catch (error) {
+    // 지울 수 없어도 화면은 계속 동작해야 한다
+  }
 }
