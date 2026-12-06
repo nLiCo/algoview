@@ -35,15 +35,68 @@
       </ul>
     </section>
 
-    <!-- 학습 진도: 5주차에 퀴즈 결과(localStorage)와 연결할 예정 -->
+    <!-- 학습 진도: 퀴즈에서 저장한 주제별 최고 점수(localStorage)를 보여 준다. 내용은 아래쪽 스크립트가 채운다 -->
     <section>
       <h2>학습 진도</h2>
-      <p>아직 기록이 없습니다.</p>
+      <p id="progress-summary"></p>
+      <ul id="progress-list" class="progress-list"></ul>
+      <button id="progress-reset-btn" type="button">기록 지우기</button>
     </section>
   </main>
 
   <footer>
     <p>웹프로그래밍 개인 프로젝트 · 2026</p>
   </footer>
+
+  <script src="./js/common.js"></script>
+  <script>
+    // ----- 학습 진도 -----
+    // 퀴즈 기록(common.js의 loadQuizProgress)을 읽어 요약 한 줄과 주제별 한 줄씩을 그린다
+    const progressQuizSummary = document.getElementById('progress-summary');
+    const progressQuizList = document.getElementById('progress-list');
+    const progressQuizResetBtn = document.getElementById('progress-reset-btn');
+
+    function renderQuizProgress() {
+      const progress = loadQuizProgress();
+      let solvedCount = 0;    // 풀어 본 주제 수
+      let perfectCount = 0;   // 만점인 주제 수
+
+      progressQuizList.textContent = '';   // 이전에 그린 줄을 지운다
+      for (const topic of QUIZ_TOPICS) {   // 주제 이름과 순서는 QUIZ_TOPICS를 따른다
+        const item = document.createElement('li');
+        const record = progress[topic.id];
+        if (record && typeof record.best === 'number' && typeof record.total === 'number') {
+          item.textContent = topic.name + ' — ' + record.best + ' / ' + record.total;
+          solvedCount++;
+          if (record.best === record.total) {
+            item.className = 'perfect';
+            perfectCount++;
+          }
+        } else {
+          item.textContent = topic.name + ' — 아직 안 풀었음';
+        }
+        progressQuizList.appendChild(item);
+      }
+
+      // 요약은 QUIZ_TOPICS에 있는 주제만 센다 (저장값에 모르는 주제가 있어도 무시)
+      if (solvedCount === 0) {
+        progressQuizSummary.textContent = '아직 기록이 없습니다. 퀴즈를 풀면 여기에 표시됩니다.';
+      } else {
+        progressQuizSummary.textContent = QUIZ_TOPICS.length + '개 주제 중 ' + solvedCount + '개를 풀어 봤고, 그중 ' + perfectCount + '개가 만점입니다.';
+      }
+
+      // 지울 기록이 없으면 지우기 버튼을 막는다
+      progressQuizResetBtn.disabled = (solvedCount === 0);
+    }
+
+    progressQuizResetBtn.addEventListener('click', function () {
+      if (confirm('퀴즈 기록을 모두 지울까요?')) {
+        resetQuizProgress();
+        renderQuizProgress();
+      }
+    });
+
+    renderQuizProgress();   // 페이지가 열리면 한 번 그린다
+  </script>
 </body>
 </html>
