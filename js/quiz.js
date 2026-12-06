@@ -48,6 +48,7 @@ const nextBtn = document.getElementById('next-btn');
 
 const resultView = document.getElementById('result-view');
 const resultText = document.getElementById('result-text');
+const resultBest = document.getElementById('result-best');
 const retryBtn = document.getElementById('retry-btn');
 const topicsBtn = document.getElementById('topics-btn');
 
@@ -68,17 +69,35 @@ function showView(view) {
   resultView.hidden = (view !== resultView);
 }
 
-// 주제 선택 화면: 주제마다 버튼 하나
+// 주제 선택 화면: 주제마다 버튼 하나. 버튼에는 주제 이름과 그 주제의 최고 점수를 보여 준다
 function showTopicView() {
   topicList.textContent = '';   // 이전에 그린 버튼을 지운다
   topicMessage.hidden = true;
+  const progress = loadQuizProgress();   // 저장된 최고 점수들 (common.js)
 
   for (const topic of QUIZ_TOPICS) {
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'topic-btn';
-    button.textContent = topic.name;
+
+    // 첫 줄: 주제 이름
+    const nameLine = document.createElement('span');
+    nameLine.className = 'topic-name';
+    nameLine.textContent = topic.name;
+
+    // 둘째 줄: 최고 점수. 기록이 없으면 안 풀었다고 쓴다
+    const bestLine = document.createElement('span');
+    bestLine.className = 'topic-best';
+    const record = progress[topic.id];
+    if (record && typeof record.best === 'number' && typeof record.total === 'number') {
+      bestLine.textContent = '최고 ' + record.best + ' / ' + record.total;
+    } else {
+      bestLine.textContent = '아직 안 풀었음';
+    }
+
+    button.appendChild(nameLine);
+    button.appendChild(bestLine);
     button.addEventListener('click', function () {
       startQuiz(topic.id);
     });
@@ -193,9 +212,14 @@ function goNext() {
   }
 }
 
-// 결과 화면
+// 결과 화면: 결과 화면에 도착했을 때만 점수를 저장한다 (중간에 나가면 저장하지 않는다)
 function showResult() {
   resultText.textContent = currentTopic.name + ' 결과: ' + score + ' / ' + currentQuestions.length;
+
+  // 이번 점수가 최고 기록이어서 실제로 저장됐을 때만 "갱신" 문구를 보인다
+  const isNewBest = saveQuizResult(currentTopic.id, score, currentQuestions.length);
+  resultBest.hidden = !isNewBest;
+
   showView(resultView);
 }
 
