@@ -30,6 +30,12 @@
   --color-visited: #b9d3f5;   /* 방문 완료 (큐에서 꺼내 처리한 칸) */
   --color-path: #8e6ad8;      /* 최종 경로 */
   --color-current: #f28c28;   /* 지금 꺼낸 칸 */
+
+  /* 퀴즈 정답·오답 색 (뜻이 달라서 정렬·탐색 색과 값이 같아도 이름을 따로 둔다) */
+  --color-correct: #4caf7a;       /* 정답 */
+  --color-correct-bg: #e6f5ec;    /* 정답 배경 */
+  --color-wrong: #e05252;         /* 오답 */
+  --color-wrong-bg: #fcebeb;      /* 오답 배경 */
 }
 
 /* 패딩·테두리를 너비 안에 포함시켜 크기 계산을 쉽게 한다 */
@@ -483,6 +489,79 @@ select {
   margin: 0 0 12px;
   font-size: 0.9rem;
   color: var(--color-sub);
+}
+
+/* ===== 퀴즈 페이지 ===== */
+/* 주제 버튼 목록: 화면 너비에 맞춰 한 줄에 들어가는 개수가 자동으로 바뀐다 */
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* 보기 목록: 보기를 세로로 쌓는다 */
+.choice-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.choice-list li + li {
+  margin-top: 8px;
+}
+
+/* 주제 버튼과 보기 버튼: 전역 button의 파란 배경을 흰 배경으로 덮어쓴다 */
+.topic-btn,
+.choice {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--color-line);
+  background: var(--color-box);
+  color: var(--color-text);
+  text-align: left;
+  overflow-wrap: anywhere;   /* 긴 글이 좁은 화면에서 넘치지 않게 */
+}
+
+.topic-btn:hover,
+.choice:hover:not(:disabled) {
+  border-color: var(--color-main);
+}
+
+/* 답한 뒤에는 보기가 모두 비활성화된다. 정답 색이 흐려지지 않도록 전역 button:disabled의 투명도를 덮는다 */
+.choice:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.choice.correct {
+  border-color: var(--color-correct);
+  background: var(--color-correct-bg);
+  font-weight: bold;
+}
+
+.choice.wrong {
+  border-color: var(--color-wrong);
+  background: var(--color-wrong-bg);
+}
+
+/* 해설 칸 */
+.feedback {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.feedback.correct {
+  border-left-color: var(--color-correct);
+}
+
+.feedback.wrong {
+  border-left-color: var(--color-wrong);
 }
 
 /* ===== 바닥글 ===== */
