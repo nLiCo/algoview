@@ -1,0 +1,23 @@
+{
+  "bubble-1": { "attempts": 0, "correct": 0 },
+  "bubble-2": { "attempts": 0, "correct": 0 },
+  "bubble-3": { "attempts": 0, "correct": 0 },
+  "selection-1": { "attempts": 0, "correct": 0 },
+  "selection-2": { "attempts": 0, "correct": 0 },
+  "selection-3": { "attempts": 0, "correct": 0 },
+  "insertion-1": { "attempts": 0, "correct": 0 },
+  "insertion-2": { "attempts": 0, "correct": 0 },
+  "insertion-3": { "attempts": 0, "correct": 0 },
+  "quick-1": { "attempts": 0, "correct": 0 },
+  "quick-2": { "attempts": 0, "correct": 0 },
+  "quick-3": { "attempts": 0, "correct": 0 },
+  "merge-1": { "attempts": 0, "correct": 0 },
+  "merge-2": { "attempts": 0, "correct": 0 },
+  "merge-3": { "attempts": 0, "correct": 0 },
+  "bfs-1": { "attempts": 0, "correct": 0 },
+  "bfs-2": { "attempts": 0, "correct": 0 },
+  "bfs-3": { "attempts": 0, "correct": 0 },
+  "dfs-1": { "attempts": 0, "correct": 0 },
+  "dfs-2": { "attempts": 0, "correct": 0 },
+  "dfs-3": { "attempts": 0, "correct": 0 }
+}
