@@ -181,6 +181,7 @@ const questionInfo = document.getElementById('question-info');
 const questionText = document.getElementById('question-text');
 const choiceList = document.getElementById('choice-list');
 const feedback = document.getElementById('feedback');
+const answerStat = document.getElementById('answer-stat');
 const nextBtn = document.getElementById('next-btn');
 
 const resultView = document.getElementById('result-view');
@@ -196,6 +197,7 @@ let currentQuestions = [];    // 지금 푸는 문제들 (순서를 섞은 복�
 let questionIndex = 0;        // 지금 몇 번째 문제인지 (0부터)
 let score = 0;                // 맞힌 문제 수
 let answered = false;         // 이번 문제에 이미 답했는지 (두 번 채점하지 않으려고)
+let questionShowCount = 0;    // 지금까지 문제 화면을 그린 횟수 (늦게 온 서버 응답을 가려내려고)
 
 
 // ----- 화면 전환 -----
@@ -267,6 +269,7 @@ function startQuiz(topicId) {
 
 // 지금 문제와 보기 버튼 4개를 그린다
 function showQuestion() {
+  questionShowCount++;
   answered = false;
   const question = currentQuestions[questionIndex];
 
@@ -289,6 +292,7 @@ function showQuestion() {
   }
 
   feedback.hidden = true;
+  answerStat.hidden = true;
   nextBtn.hidden = true;
   showView(questionView);
 }
@@ -329,8 +333,48 @@ function chooseAnswer(choiceIndex) {
     nextBtn.textContent = '다음 문제';
   }
   nextBtn.hidden = false;
+
+  // 채점 결과를 다 보여 준 다음에 서버로 보낸다. 응답을 기다리지 않으므로 퀴즈는 바로 계속할 수 있다
+  sendAnswer(question.id, isCorrect);
 }
 
+// ----- 전체 정답률 (서버) -----
+// 해설 아래 정답률 줄에 글을 보여 준다
+function showAnswerStat(text) {
+  answerStat.textContent = text;
+  answerStat.hidden = false;
+}
+
+// 답한 결과를 서버(server.js)에 보내고, 돌려받은 값으로 이 문제의 전체 정답률을 보여 준다
+async function sendAnswer(questionId, isCorrect) {
+  const myCount = questionShowCount;   // 보낼 때의 문제 화면 번호
+  showAnswerStat('전체 정답률 불러오는 중…');
+
+  let text = '전체 정답률을 불러오지 못했습니다.';
+  try {
+    const response = await fetch('./api/answers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questionId: questionId, correct: isCorrect })
+    });
+    if (response.ok) {
+      const stat = await response.json();   // { attempts: 푼 횟수, correct: 맞힌 횟수 }
+      const percent = Math.round(stat.correct / stat.attempts * 100);
+      text = '이 문제 전체 정답률 ' + percent + '% (' + stat.attempts + '번 중 ' + stat.correct + '번)';
+    }
+  } catch (error) {
+    // 서버가 없거나 연결이 끊긴 경우: 위에서 정한 실패 문구를 그대로 쓴다
+  }
+
+  // 응답을 기다리는 동안 다음 문제나 다시 풀기로 넘어갔으면 화면에 쓰지 않는다
+  // (서버가 잠들어 있으면 깨어나는 데 1분 가까이 걸릴 수 있다)
+  if (myCount === questionShowCount) {
+    showAnswerStat(text);
+  }
+}
+
+
+// ----- 다음 문제·결과 -----
 // 다음 문제로 가거나, 마지막이면 결과를 보여 준다
 function goNext() {
   questionIndex++;
