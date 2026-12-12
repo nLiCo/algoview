@@ -19,6 +19,8 @@ const stepBtn = document.getElementById('step-btn');
 const speedInput = document.getElementById('speed-input');
 const speedValue = document.getElementById('speed-value');   // 속도에 해당하는 간격(ms/단계) 표시
 const barsBox = document.getElementById('bars');
+const sortView = document.querySelector('.sort-view');   // 막대·손잡이·의사코드가 놓인 상자
+const codeResizer = document.querySelector('.code-resizer');   // 의사코드 칸 너비 손잡이
 const message = document.getElementById('message');
 const codeLists = document.querySelectorAll('.code');   // 알고리즘별 의사코드 목록
 const codeVars = document.getElementById('code-vars');
@@ -825,3 +827,5 @@ resetArray();
 speedValue.textContent = getDelay() + 'ms/단계';
 // 새로고침하면 브라우저가 선택 칸 값을 기억할 수 있으므로 제목·범례를 그 값에 맞춘다
 changeAlgorithm();
+// 손잡이를 끌어서 의사코드 칸 너비를 조절할 수 있게 한다
+setupCodeResizer(sortView, codeResizer);

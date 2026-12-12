@@ -10,6 +10,8 @@
 //   실행 제어:    speedInput(속도 입력), SPEED_DELAYS(속도별 간격), runBtn(실행 버튼), timer(타이머), steps(제너레이터)
 //   함수:         doStep(), setRunning() - startTimer()와 finish()가 페이지의 이 함수들을 거꾸로 불러 쓴다
 //
+// [의사코드 칸 너비 조절] 페이지 스크립트가 정의한 이름이 필요 없다. 요소를 매개변수로 받는다. (sort.html, graph.html에서만 쓴다)
+//
 // [퀴즈 기록] 페이지 스크립트가 정의한 이름이 필요 없다. 모든 페이지에서 쓸 수 있다. (quiz.html과 index.html이 쓴다)
 //   이름에는 모두 QUIZ_ 또는 Quiz를 붙여 다른 스크립트의 이름과 겹치지 않게 했다.
 
@@ -97,6 +99,46 @@ function finish() {
   steps = null;
   runBtn.textContent = '실행';
   setRunning(false);
+}
+
+
+// ----- 의사코드 칸 너비 조절 -----
+const CODE_MIN_WIDTH = 260;   // 의사코드 칸의 최소 너비(px). 처음 너비와 같다
+const CODE_MAX_RATIO = 0.6;   // 의사코드 칸은 보기 영역 전체 폭의 60%까지만 넓힌다
+
+// 손잡이(resizer)를 끌면 보기 영역(view)의 의사코드 칸 너비를 바꾼다
+// view: 막대·손잡이·의사코드가 놓인 Grid 상자, resizer: 가운데 손잡이
+// 너비는 CSS 변수 --code-width에 넣고, 실제 열 너비는 style.css의 grid-template-columns가 정한다
+function setupCodeResizer(view, resizer) {
+  let dragging = false;
+  let grabOffset = 0;   // 손잡이를 잡은 곳과 의사코드 칸 왼쪽 끝 사이의 거리. 잡은 순간 칸이 튀지 않게 한다
+
+  resizer.addEventListener('pointerdown', function (event) {
+    dragging = true;
+    grabOffset = resizer.nextElementSibling.getBoundingClientRect().left - event.clientX;
+    resizer.setPointerCapture(event.pointerId);   // 포인터가 손잡이 밖으로 나가도 이벤트를 계속 받는다
+    resizer.classList.add('dragging');
+    event.preventDefault();
+  });
+
+  resizer.addEventListener('pointermove', function (event) {
+    if (!dragging) {
+      return;
+    }
+    const box = view.getBoundingClientRect();
+    let width = box.right - event.clientX - grabOffset;
+    // 최소 너비와 최대 너비(보기 영역의 60%) 사이로 자른다
+    width = Math.max(CODE_MIN_WIDTH, Math.min(width, box.width * CODE_MAX_RATIO));
+    view.style.setProperty('--code-width', width + 'px');
+  });
+
+  // 손을 떼거나 취소되면 끌기를 끝낸다 (포인터 캡처 덕분에 손잡이 밖에서 떼도 여기로 온다)
+  function endDrag() {
+    dragging = false;
+    resizer.classList.remove('dragging');
+  }
+  resizer.addEventListener('pointerup', endDrag);
+  resizer.addEventListener('pointercancel', endDrag);
 }
 
 
