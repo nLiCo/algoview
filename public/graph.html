@@ -47,6 +47,7 @@
       <label>
         속도
         <input type="range" id="speed-input" min="1" max="5" value="3">
+        <output id="speed-value" for="speed-input">100ms/단계</output>
       </label>
     </section>
 
@@ -99,7 +100,7 @@
 
       <p id="message" class="message"></p>
       <!-- 지금까지 꺼내 처리한 칸 수와 찾은 경로의 칸 수: graph.js가 한 단계마다 갱신한다 -->
-      <p>방문한 칸 <span id="visit-count">0</span>칸 · 경로 길이 <span id="path-length">-</span></p>
+      <p>방문한 칸 수 <span id="visit-count">0</span> · 경로 길이 <span id="path-length">-</span></p>
       <!-- data-algos가 있는 항목은 거기 적힌 알고리즘을 골랐을 때만 graph.js가 보이게 한다 -->
       <p class="hint" data-algos="dfs" hidden>※ DFS가 찾은 경로는 가장 짧은 경로가 아닐 수 있습니다. BFS와 경로 길이를 비교해 보세요.</p>
 

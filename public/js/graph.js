@@ -27,6 +27,7 @@ const runBtn = document.getElementById('run-btn');
 const pauseBtn = document.getElementById('pause-btn');
 const stepBtn = document.getElementById('step-btn');
 const speedInput = document.getElementById('speed-input');
+const speedValue = document.getElementById('speed-value');   // 속도에 해당하는 간격(ms/단계) 표시
 const gridBox = document.getElementById('grid');
 const message = document.getElementById('message');
 const codeScroll = document.getElementById('code-scroll');   // 의사코드의 스크롤되는 부분
@@ -710,8 +711,9 @@ pauseBtn.addEventListener('click', function () {
   message.textContent = message.textContent + ' (일시정지)';
 });
 
-// 실행 중에 속도를 바꾸면 타이머를 새 간격으로 다시 건다
+// 속도를 바꾸면 옆의 간격 표시도 바꾸고, 실행 중이면 타이머를 새 간격으로 다시 건다
 speedInput.addEventListener('input', function () {
+  speedValue.textContent = getDelay() + 'ms/단계';
   if (timer !== null) {
     stopTimer();
     startTimer();
@@ -729,5 +731,7 @@ stepBtn.addEventListener('click', function () {
 
 // 처음 페이지를 열었을 때 격자 하나를 만들어 둔다
 applySize();
+// 새로고침하면 브라우저가 슬라이더 값을 기억할 수 있으므로 간격 표시를 그 값에 맞춘다
+speedValue.textContent = getDelay() + 'ms/단계';
 // 새로고침하면 브라우저가 선택 칸 값을 기억할 수 있으므로 제목·범례·의사코드를 그 값에 맞춘다
 changeAlgorithm();

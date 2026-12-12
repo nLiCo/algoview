@@ -626,14 +626,24 @@ function showQuestion() {
 
   // 보기 버튼은 문제마다 새로 만든다 (이전 문제의 정답·오답 색과 비활성 상태가 남지 않게)
   choiceList.textContent = '';
+
+  // 보기 순서를 섞는다. order[p]는 화면의 p번째 자리에 놓을 "데이터의 원래 보기 번호"
+  const order = [];
   for (let i = 0; i < question.choices.length; i++) {
+    order.push(i);
+  }
+  const shuffledOrder = shuffleCopy(order);
+
+  for (let p = 0; p < shuffledOrder.length; p++) {
+    const originalIndex = shuffledOrder[p];
     const item = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'choice';
-    button.textContent = question.choices[i];
+    button.textContent = question.choices[originalIndex];
+    button.dataset.choice = originalIndex;   // 정답 확인용으로 원래 번호를 적어 둔다
     button.addEventListener('click', function () {
-      chooseAnswer(i);
+      chooseAnswer(originalIndex);   // 화면 위치가 아니라 원래 번호를 넘긴다
     });
     item.appendChild(button);
     choiceList.appendChild(item);
@@ -661,12 +671,18 @@ function chooseAnswer(choiceIndex) {
   }
 
   // 정답 보기는 항상 초록, 틀리게 골랐으면 고른 보기를 빨강으로 칠한다
-  buttons[question.answer].classList.add('correct');
+  // 보기는 섞여 있으므로 화면 위치가 아니라 버튼에 적어 둔 원래 번호(dataset.choice)로 찾는다
   const isCorrect = (choiceIndex === question.answer);
   if (isCorrect) {
     score++;
-  } else {
-    buttons[choiceIndex].classList.add('wrong');
+  }
+  for (const button of buttons) {
+    const originalIndex = Number(button.dataset.choice);
+    if (originalIndex === question.answer) {
+      button.classList.add('correct');
+    } else if (originalIndex === choiceIndex) {
+      button.classList.add('wrong');
+    }
   }
 
   // 해설 칸: 맞았는지와 해설. 정답·오답 색은 CSS가 입힌다
